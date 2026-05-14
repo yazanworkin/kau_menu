@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة طعام المطعم الجامعي - جامعة الملك عبدالعزيز</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b3c;
+    --green-light: #2d9a5a;
+    --green-pale: #e8f5ee;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --dark: #0f2318;
+    --text: #1a2e1f;
+    --text-light: #5a7a62;
+    --white: #ffffff;
+    --card-bg: #f7fbf8;
+    --border: #d4e8da;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: #f0f7f2;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--green) 100%);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 60%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-circle {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+  }
+
+  .header-text h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    font-size: 0.9rem;
+    opacity: 0.75;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  .gold-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  /* MEAL TABS */
+  .meal-tabs {
+    background: white;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  .meal-tabs-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    padding: 0 16px;
+  }
+
+  .meal-tab {
+    padding: 16px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text-light);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meal-tab:hover { color: var(--green); }
+
+  .meal-tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  .meal-tab .tab-icon { font-size: 1.2rem; }
+
+  /* MAIN CONTENT */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 16px 60px;
+  }
+
+  /* DAY SELECTOR */
+  .day-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .day-btn {
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: white;
+    color: var(--text-light);
+    transition: all 0.2s;
+  }
+
+  .day-btn:hover {
+    border-color: var(--green-light);
+    color: var(--green);
+  }
+
+  .day-btn.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    box-shadow: 0 4px 14px rgba(26,107,60,0.3);
+  }
+
+  /* MENU PANEL */
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CATEGORIES GRID */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .category-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    border: 1.5px solid var(--border);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .category-card:hover {
+    border-color: var(--green-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,107,60,0.1);
+  }
+
+  .category-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 5px;
+    height: 100%;
+    background: var(--cat-color, var(--green));
+    border-radius: 0 16px 16px 0;
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--cat-bg, var(--green-pale));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .cat-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+  }
+
+  .category-card:hover .cat-icon img {
+    transform: scale(1.1);
+  }
+
+  .cat-icon-fallback {
+    font-size: 1.3rem;
+  }
+
+  .cat-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .cat-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .item-tag {
+    background: var(--cat-bg, var(--green-pale));
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 20px;
+    font-size: 0.85rem;
+  }
+
+  footer span { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .header-text h1 { font-size: 1.3rem; }
+    .meal-tab { padding: 14px 16px; font-size: 0.9rem; }
+    .categories-grid { grid-template-columns: 1fr; }
+  }
+
+  /* BANNER */
+  .header-banner {
+    position: relative;
+    height: 120px;
+    overflow: hidden;
+  }
+
+  .header-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+  }
+
+  .banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(15,35,24,0.3), rgba(15,35,24,0.7));
+  }
+
+  @media (max-width: 600px) {
+    .header-banner { height: 80px; }
+  }
+
+  /* LANG TOGGLE */
+  .lang-btn {
+    margin-right: auto;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 2px solid var(--gold);
+    background: transparent;
+    color: white;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .lang-btn:hover { background: var(--gold); color: var(--dark); }
+
+  /* TIMING BADGE */
+  .timing-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 5px 14px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .meal-timing-bar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 16px 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .timing-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .timing-pill.active-meal {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+  }
+
+  .timing-pill span { font-size: 1rem; }
+
+  /* FOOD IMAGE in cat-icon */
+  .cat-icon img {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-circle">🍽️</div>
+    <div class="header-text">
+      <h1 id="site-title">مطعم الكلية - جامعة الملك عبدالعزيز</h1>
+      <p id="site-subtitle">قائمة الطعام الأسبوعية | الفئة الأساسية</p>
+    </div>
+    <button class="lang-btn" onclick="toggleLang()" id="lang-btn">EN</button>
+  </div>
+  <div class="gold-bar"></div>
+  <div class="header-banner">
+    <img src="https://images.unsplash.com/photo-1555244162-803834f70033?w=1200&h=200&fit=crop" alt="Restaurant Banner" onerror="this.parentElement.style.display='none'" />
+    <div class="banner-overlay"></div>
+  </div>
+</header>
+
+<!-- TIMING BAR -->
+<div style="background:white;border-bottom:1px solid var(--border);">
+  <div class="meal-timing-bar">
+    <div class="timing-pill active-meal" id="timing-breakfast">
+      <span>🌅</span> <span id="t-breakfast-ar">الإفطار</span><span id="t-breakfast-en" style="display:none">Breakfast</span> &nbsp;·&nbsp; 6:30 – 9:00 ص
+    </div>
+    <div class="timing-pill" id="timing-lunch">
+      <span>☀️</span> <span id="t-lunch-ar">الغداء</span><span id="t-lunch-en" style="display:none">Lunch</span> &nbsp;·&nbsp; 12:00 – 3:00 م
+    </div>
+    <div class="timing-pill" id="timing-dinner">
+      <span>🌙</span> <span id="t-dinner-ar">العشاء</span><span id="t-dinner-en" style="display:none">Dinner</span> &nbsp;·&nbsp; 6:00 – 9:00 م
+    </div>
+  </div>
+</div>
+
+<!-- MEAL TYPE TABS -->
+<div class="meal-tabs">
+  <div class="meal-tabs-inner">
+    <button class="meal-tab active" onclick="switchMeal('breakfast', this)" data-ar="🌅 الإفطار" data-en="🌅 Breakfast">
+      <span class="tab-icon">🌅</span> <span class="tab-label">الإفطار</span>
+    </button>
+    <button class="meal-tab" onclick="switchMeal('lunch', this)" data-ar="☀️ الغداء" data-en="☀️ Lunch">
+      <span class="tab-icon">☀️</span> <span class="tab-label">الغداء</span>
+    </button>
+    <button class="meal-tab" onclick="switchMeal('dinner', this)" data-ar="🌙 العشاء" data-en="🌙 Dinner">
+      <span class="tab-icon">🌙</span> <span class="tab-label">العشاء</span>
+    </button>
+  </div>
+</div>
+
+<main>
+
+  <!-- DAY SELECTOR -->
+  <div class="day-selector">
+    <button class="day-btn active" onclick="switchDay(0, this)" data-ar="الأحد" data-en="Sunday"><span class="day-label">الأحد</span></button>
+    <button class="day-btn" onclick="switchDay(1, this)" data-ar="الاثنين" data-en="Monday"><span class="day-label">الاثنين</span></button>
+    <button class="day-btn" onclick="switchDay(2, this)" data-ar="الثلاثاء" data-en="Tuesday"><span class="day-label">الثلاثاء</span></button>
+    <button class="day-btn" onclick="switchDay(3, this)" data-ar="الأربعاء" data-en="Wednesday"><span class="day-label">الأربعاء</span></button>
+    <button class="day-btn" onclick="switchDay(4, this)" data-ar="الخميس" data-en="Thursday"><span class="day-label">الخميس</span></button>
+    <button class="day-btn" onclick="switchDay(5, this)" data-ar="الجمعة" data-en="Friday"><span class="day-label">الجمعة</span></button>
+    <button class="day-btn" onclick="switchDay(6, this)" data-ar="السبت" data-en="Saturday"><span class="day-label">السبت</span></button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- BREAKFAST -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="breakfast" class="menu-panel active">
+
+    <div id="breakfast-0" class="day-panel active">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">فطيرة بالجبنة</span><span class="item-en" style="display:none">Cheese Pastry</span></span><span class="item-tag"><span class="item-ar">إنجلش كيك</span><span class="item-en" style="display:none">English Cake</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">جبنة مثلثات</span><span class="item-en" style="display:none">Triangle Cheese</span></span><span class="item-tag"><span class="item-ar">لبنة بالزعتر</span><span class="item-en" style="display:none">Labneh with Thyme</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">مربى مشكل</span><span class="item-en" style="display:none">Mixed Jam</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">بيض مسلوق</span><span class="item-en" style="display:none">Boiled Eggs</span></span><span class="item-tag"><span class="item-ar">هوت دوج</span><span class="item-en" style="display:none">Hot Dog</span></span><span class="item-tag"><span class="item-ar">فول</span><span class="item-en" style="display:none">Fava Beans</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-1" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">كرواسان</span><span class="item-en" style="display:none">Croissant</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">لبنة بالزيتون</span><span class="item-en" style="display:none">Labneh with Olives</span></span><span class="item-tag"><span class="item-ar">جبنة مربعات</span><span class="item-en" style="display:none">Square Cheese</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">عسل</span><span class="item-en" style="display:none">Honey</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شكشوكة</span><span class="item-en" style="display:none">Shakshuka</span></span><span class="item-tag"><span class="item-ar">بيض مسلوق</span><span class="item-en" style="display:none">Boiled Eggs</span></span><span class="item-tag"><span class="item-ar">كبدة</span><span class="item-en" style="display:none">Liver</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-2" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">ميني بيتزا</span><span class="item-en" style="display:none">Mini Pizza</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">جبنة شيدر</span><span class="item-en" style="display:none">Cheddar Cheese</span></span><span class="item-tag"><span class="item-ar">لبنة بالخضار</span><span class="item-en" style="display:none">Labneh with Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">مربى مشكل</span><span class="item-en" style="display:none">Mixed Jam</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">بيض عيون</span><span class="item-en" style="display:none">Fried Eggs</span></span><span class="item-tag"><span class="item-ar">دجاج مقلقل</span><span class="item-en" style="display:none">Spiced Chicken</span></span><span class="item-tag"><span class="item-ar">عدس</span><span class="item-en" style="display:none">Lentils</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-3" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">بان كيك</span><span class="item-en" style="display:none">Pancake</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">جبنة بالطماطم</span><span class="item-en" style="display:none">Cheese with Tomato</span></span><span class="item-tag"><span class="item-ar">جبنة بيضاء</span><span class="item-en" style="display:none">White Cheese</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">عسل</span><span class="item-en" style="display:none">Honey</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شكشوكة</span><span class="item-en" style="display:none">Shakshuka</span></span><span class="item-tag"><span class="item-ar">لحم مقلقل</span><span class="item-en" style="display:none">Spiced Meat</span></span><span class="item-tag"><span class="item-ar">فول بالصلصة</span><span class="item-en" style="display:none">Fava Beans in Sauce</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-4" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">فطيرة بالزعتر</span><span class="item-en" style="display:none">Thyme Pastry</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">جبنة بالفلفل والزيتون</span><span class="item-en" style="display:none">Cheese with Pepper & Olives</span></span><span class="item-tag"><span class="item-ar">جبنة بيضاء</span><span class="item-en" style="display:none">White Cheese</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">مربى مشكل</span><span class="item-en" style="display:none">Mixed Jam</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">أومليت</span><span class="item-en" style="display:none">Omelette</span></span><span class="item-tag"><span class="item-ar">كبدة</span><span class="item-en" style="display:none">Liver</span></span><span class="item-tag"><span class="item-ar">فلافل</span><span class="item-en" style="display:none">Falafel</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-5" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">فطيرة هوت دوج</span><span class="item-en" style="display:none">Hot Dog Pastry</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">لبنة</span><span class="item-en" style="display:none">Labneh</span></span><span class="item-tag"><span class="item-ar">جبنة شيدر مكعبات</span><span class="item-en" style="display:none">Cheddar Cheese Cubes</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">عسل</span><span class="item-en" style="display:none">Honey</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">بيض بالطماطم</span><span class="item-en" style="display:none">Eggs with Tomato</span></span><span class="item-tag"><span class="item-ar">مقلقل دجاج</span><span class="item-en" style="display:none">Spiced Chicken</span></span><span class="item-tag"><span class="item-ar">عدس</span><span class="item-en" style="display:none">Lentils</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="breakfast-6" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=80&h=80&fit=crop" alt="🥐" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥐</span></div><div class="cat-title"><span class="cat-title-ar">المعجنات والمخبوزات</span><span class="cat-title-en" style="display:none">Pastries & Breads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">فطيرة باللبنة</span><span class="item-en" style="display:none">Labneh Pastry</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">الخضار</span><span class="cat-title-en" style="display:none">Vegetables</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">خضروات مقطعة</span><span class="item-en" style="display:none">Cut Vegetables</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#4a90d9;--cat-bg:#eaf3fb;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a318?w=80&h=80&fit=crop" alt="🧀" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🧀</span></div><div class="cat-title"><span class="cat-title-ar">الألبان ومشتقاتها</span><span class="cat-title-en" style="display:none">Dairy</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">جبنة فيتا</span><span class="item-en" style="display:none">Feta Cheese</span></span><span class="item-tag"><span class="item-ar">لبنة بالزعتر</span><span class="item-en" style="display:none">Labneh with Thyme</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=80&h=80&fit=crop" alt="🍯" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍯</span></div><div class="cat-title"><span class="cat-title-ar">المحليات والدهنيات</span><span class="cat-title-en" style="display:none">Sweets & Spreads</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">تمر</span><span class="item-en" style="display:none">Dates</span></span><span class="item-tag"><span class="item-ar">مربى مشكل</span><span class="item-en" style="display:none">Mixed Jam</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=80&h=80&fit=crop" alt="🥚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥚</span></div><div class="cat-title"><span class="cat-title-ar">اللحوم والبيض والبقوليات</span><span class="cat-title-en" style="display:none">Meat, Eggs & Legumes</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">بيض مسلوق</span><span class="item-en" style="display:none">Boiled Eggs</span></span><span class="item-tag"><span class="item-ar">مقلقل دجاج</span><span class="item-en" style="display:none">Spiced Chicken</span></span><span class="item-tag"><span class="item-ar">فول</span><span class="item-en" style="display:none">Fava Beans</span></span></div>
+        </div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;">
+          <div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=80&h=80&fit=crop" alt="☕" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">☕</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div>
+          <div class="cat-items"><span class="item-tag"><span class="item-ar">شاي</span><span class="item-en" style="display:none">Tea</span></span><span class="item-tag"><span class="item-ar">قهوة سريعة</span><span class="item-en" style="display:none">Instant Coffee</span></span><span class="item-tag"><span class="item-ar">حليب مبستر</span><span class="item-en" style="display:none">Pasteurized Milk</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end breakfast -->
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- LUNCH -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="lunch" class="menu-panel">
+
+    <div id="lunch-0" class="day-panel active">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز أحمر</span><span class="item-en" style="display:none">Red Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بالصلصة</span><span class="item-en" style="display:none">Pasta with Sauce</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كبسة لحم</span><span class="item-en" style="display:none">Meat Kabsa</span></span><span class="item-tag"><span class="item-ar">شيش طاووق</span><span class="item-en" style="display:none">Shish Tawook</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة خضراء</span><span class="item-en" style="display:none">Green Salad</span></span><span class="item-tag"><span class="item-ar">تبولة</span><span class="item-en" style="display:none">Tabbouleh</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مشكل طازج</span><span class="item-en" style="display:none">Fresh Mix</span></span><span class="item-tag"><span class="item-ar">كوسة آدم</span><span class="item-en" style="display:none">Zucchini</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كريم كراميل</span><span class="item-en" style="display:none">Creme Caramel</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-1" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بالزعفران</span><span class="item-en" style="display:none">Saffron Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بشاميل</span><span class="item-en" style="display:none">Bechamel Pasta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج فرن</span><span class="item-en" style="display:none">Oven Chicken</span></span><span class="item-tag"><span class="item-ar">سمك فرن</span><span class="item-en" style="display:none">Oven Fish</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">فتوش</span><span class="item-en" style="display:none">Fattoush</span></span><span class="item-tag"><span class="item-ar">حمص</span><span class="item-en" style="display:none">Hummus</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">ملوخية</span><span class="item-en" style="display:none">Molokhia</span></span><span class="item-tag"><span class="item-ar">بطاطس بالفرن</span><span class="item-en" style="display:none">Baked Potatoes</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز باللبن</span><span class="item-en" style="display:none">Rice Pudding</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-2" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز كبسة</span><span class="item-en" style="display:none">Kabsa Rice</span></span><span class="item-tag"><span class="item-ar">إسباغيتي</span><span class="item-en" style="display:none">Spaghetti</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كفتة لحم</span><span class="item-en" style="display:none">Meat Kofta</span></span><span class="item-tag"><span class="item-ar">سمك أصابع</span><span class="item-en" style="display:none">Fish Fingers</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خيار باللبن</span><span class="item-en" style="display:none">Cucumber with Yogurt</span></span><span class="item-tag"><span class="item-ar">سلطة موسمية</span><span class="item-en" style="display:none">Seasonal Salad</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مسقعة بالفرن</span><span class="item-en" style="display:none">Baked Moussaka</span></span><span class="item-tag"><span class="item-ar">فاصوليا بيضاء</span><span class="item-en" style="display:none">White Beans</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كيك منوع</span><span class="item-en" style="display:none">Assorted Cake</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-3" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز برياني</span><span class="item-en" style="display:none">Biryani Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة صلصة بيضاء</span><span class="item-en" style="display:none">White Sauce Pasta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج برياني</span><span class="item-en" style="display:none">Chicken Biryani</span></span><span class="item-tag"><span class="item-ar">سمك بالزيت والليمون</span><span class="item-en" style="display:none">Fish with Oil & Lemon</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة جرجير</span><span class="item-en" style="display:none">Arugula Salad</span></span><span class="item-tag"><span class="item-ar">متبل</span><span class="item-en" style="display:none">Mutabbal</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خضار طاجن</span><span class="item-en" style="display:none">Casserole Vegetables</span></span><span class="item-tag"><span class="item-ar">بامية</span><span class="item-en" style="display:none">Okra</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">بسبوسة</span><span class="item-en" style="display:none">Basbousa</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-4" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بخاري</span><span class="item-en" style="display:none">Bukhari Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بالخضار</span><span class="item-en" style="display:none">Pasta with Vegetables</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج شواية</span><span class="item-en" style="display:none">Grilled Chicken</span></span><span class="item-tag"><span class="item-ar">لحم مكعبات</span><span class="item-en" style="display:none">Meat Cubes</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة طماطم حارة</span><span class="item-en" style="display:none">Spicy Tomato Salad</span></span><span class="item-tag"><span class="item-ar">فتوش</span><span class="item-en" style="display:none">Fattoush</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خضار مشكل</span><span class="item-en" style="display:none">Mixed Vegetables</span></span><span class="item-tag"><span class="item-ar">بطاطس</span><span class="item-en" style="display:none">Potatoes</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كاسترد</span><span class="item-en" style="display:none">Custard</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-5" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بالخضار</span><span class="item-en" style="display:none">Vegetable Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة نيجرسكو</span><span class="item-en" style="display:none">Negresco Pasta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">داود باشا</span><span class="item-en" style="display:none">Daoud Basha</span></span><span class="item-tag"><span class="item-ar">دجاج بروست</span><span class="item-en" style="display:none">Broasted Chicken</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة خضراء ناعمة</span><span class="item-en" style="display:none">Smooth Green Salad</span></span><span class="item-tag"><span class="item-ar">حمص</span><span class="item-en" style="display:none">Hummus</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سبانخ خضراء</span><span class="item-en" style="display:none">Green Spinach</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مهلبية</span><span class="item-en" style="display:none">Muhallabia</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="lunch-6" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بالبازلاء</span><span class="item-en" style="display:none">Rice with Peas</span></span><span class="item-tag"><span class="item-ar">مكرونة بالفطر</span><span class="item-en" style="display:none">Pasta with Mushrooms</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كفتة دجاج مع بطاطس</span><span class="item-en" style="display:none">Chicken Kofta with Potatoes</span></span><span class="item-tag"><span class="item-ar">سمك بالليمون</span><span class="item-en" style="display:none">Fish with Lemon</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة ذرة</span><span class="item-en" style="display:none">Corn Salad</span></span><span class="item-tag"><span class="item-ar">خيار باللبن</span><span class="item-en" style="display:none">Cucumber with Yogurt</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تورلي</span><span class="item-en" style="display:none">Turli</span></span><span class="item-tag"><span class="item-ar">ملوخية</span><span class="item-en" style="display:none">Molokhia</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كنافة</span><span class="item-en" style="display:none">Kunafa</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+  </div><!-- end lunch -->
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- DINNER -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="dinner" class="menu-panel">
+
+    <div id="dinner-0" class="day-panel active">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز أحمر</span><span class="item-en" style="display:none">Red Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة صلصة بيضاء</span><span class="item-en" style="display:none">White Sauce Pasta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج بروست</span><span class="item-en" style="display:none">Broasted Chicken</span></span><span class="item-tag"><span class="item-ar">سمك مشوي</span><span class="item-en" style="display:none">Grilled Fish</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">فتوش</span><span class="item-en" style="display:none">Fattoush</span></span><span class="item-tag"><span class="item-ar">حمص</span><span class="item-en" style="display:none">Hummus</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تورلي</span><span class="item-en" style="display:none">Turli</span></span><span class="item-tag"><span class="item-ar">ملوخية</span><span class="item-en" style="display:none">Molokhia</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كنافة</span><span class="item-en" style="display:none">Kunafa</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-1" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز كبسة</span><span class="item-en" style="display:none">Kabsa Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بيني</span><span class="item-en" style="display:none">Penne Pasta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">لحم قطع</span><span class="item-en" style="display:none">Meat Pieces</span></span><span class="item-tag"><span class="item-ar">دجاج جريل</span><span class="item-en" style="display:none">Grilled Chicken</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة خضراء</span><span class="item-en" style="display:none">Green Salad</span></span><span class="item-tag"><span class="item-ar">تبولة</span><span class="item-en" style="display:none">Tabbouleh</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سبانخ خضراء</span><span class="item-en" style="display:none">Green Spinach</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مهلبية</span><span class="item-en" style="display:none">Muhallabia</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-2" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز رشيق</span><span class="item-en" style="display:none">Light Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بالجبنة</span><span class="item-en" style="display:none">Pasta with Cheese</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج فرن</span><span class="item-en" style="display:none">Oven Chicken</span></span><span class="item-tag"><span class="item-ar">سمك مقلي</span><span class="item-en" style="display:none">Fried Fish</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة جرجير</span><span class="item-en" style="display:none">Arugula Salad</span></span><span class="item-tag"><span class="item-ar">متبل</span><span class="item-en" style="display:none">Mutabbal</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خضار مشكل</span><span class="item-en" style="display:none">Mixed Vegetables</span></span><span class="item-tag"><span class="item-ar">بطاطس</span><span class="item-en" style="display:none">Potatoes</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كاسترد</span><span class="item-en" style="display:none">Custard</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-3" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بالشعيرية</span><span class="item-en" style="display:none">Rice with Vermicelli</span></span><span class="item-tag"><span class="item-ar">إسباغيتي</span><span class="item-en" style="display:none">Spaghetti</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سمك صيادية</span><span class="item-en" style="display:none">Sayadieh Fish</span></span><span class="item-tag"><span class="item-ar">كفتة دجاج</span><span class="item-en" style="display:none">Chicken Kofta</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة طماطم حارة</span><span class="item-en" style="display:none">Spicy Tomato Salad</span></span><span class="item-tag"><span class="item-ar">فتوش</span><span class="item-en" style="display:none">Fattoush</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خضار طاجن</span><span class="item-en" style="display:none">Casserole Vegetables</span></span><span class="item-tag"><span class="item-ar">بامية</span><span class="item-en" style="display:none">Okra</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">بسبوسة</span><span class="item-en" style="display:none">Basbousa</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-4" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز بالخضار</span><span class="item-en" style="display:none">Vegetable Rice</span></span><span class="item-tag"><span class="item-ar">بشاميل</span><span class="item-en" style="display:none">Bechamel</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">داود باشا</span><span class="item-en" style="display:none">Daoud Basha</span></span><span class="item-tag"><span class="item-ar">دجاج جريل</span><span class="item-en" style="display:none">Grilled Chicken</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">خيار باللبن</span><span class="item-en" style="display:none">Cucumber with Yogurt</span></span><span class="item-tag"><span class="item-ar">سلطة موسمية</span><span class="item-en" style="display:none">Seasonal Salad</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مسقعة بالفرن</span><span class="item-en" style="display:none">Baked Moussaka</span></span><span class="item-tag"><span class="item-ar">فاصوليا بيضاء</span><span class="item-en" style="display:none">White Beans</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">تفاح</span><span class="item-en" style="display:none">Apple</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كيك منوع</span><span class="item-en" style="display:none">Assorted Cake</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-5" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز برياني</span><span class="item-en" style="display:none">Biryani Rice</span></span><span class="item-tag"><span class="item-ar">مكرونة بالصلصة</span><span class="item-en" style="display:none">Pasta with Sauce</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج برياني</span><span class="item-en" style="display:none">Chicken Biryani</span></span><span class="item-tag"><span class="item-ar">سمك بالليمون</span><span class="item-en" style="display:none">Fish with Lemon</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة خضراء ناعمة</span><span class="item-en" style="display:none">Smooth Green Salad</span></span><span class="item-tag"><span class="item-ar">حمص</span><span class="item-en" style="display:none">Hummus</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">ملوخية</span><span class="item-en" style="display:none">Molokhia</span></span><span class="item-tag"><span class="item-ar">بطاطس بالفرن</span><span class="item-en" style="display:none">Baked Potatoes</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز باللبن</span><span class="item-en" style="display:none">Rice Pudding</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+    <div id="dinner-6" class="day-panel">
+      <div class="categories-grid">
+        <div class="category-card" style="--cat-color:#c9a84c;--cat-bg:#fdf8ec;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1536304993881-ff86e0c9c7dc?w=80&h=80&fit=crop" alt="🍚" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍚</span></div><div class="cat-title"><span class="cat-title-ar">النشويات</span><span class="cat-title-en" style="display:none">Starches</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">أرز مندي</span><span class="item-en" style="display:none">Mandi Rice</span></span><span class="item-tag"><span class="item-ar">نيجرسكو</span><span class="item-en" style="display:none">Negresco</span></span></div></div>
+        <div class="category-card" style="--cat-color:#d94a4a;--cat-bg:#fdeaea;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=80&h=80&fit=crop" alt="🍖" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍖</span></div><div class="cat-title"><span class="cat-title-ar">البروتين</span><span class="cat-title-en" style="display:none">Protein</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">دجاج مندي</span><span class="item-en" style="display:none">Chicken Mandi</span></span><span class="item-tag"><span class="item-ar">سمك بالصلصة</span><span class="item-en" style="display:none">Fish in Sauce</span></span></div></div>
+        <div class="category-card" style="--cat-color:#2d9a5a;--cat-bg:#e8f5ee;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop" alt="🥗" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥗</span></div><div class="cat-title"><span class="cat-title-ar">السلطات</span><span class="cat-title-en" style="display:none">Salads</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">سلطة ذرة</span><span class="item-en" style="display:none">Corn Salad</span></span><span class="item-tag"><span class="item-ar">خيار باللبن</span><span class="item-en" style="display:none">Cucumber with Yogurt</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8a020;--cat-bg:#fef4e0;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=80&h=80&fit=crop" alt="🌿" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🌿</span></div><div class="cat-title"><span class="cat-title-ar">الخضروات المطهية</span><span class="cat-title-en" style="display:none">Cooked Vegetables</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مشكل طازج</span><span class="item-en" style="display:none">Fresh Mix</span></span><span class="item-tag"><span class="item-ar">كوسة آدم</span><span class="item-en" style="display:none">Zucchini</span></span></div></div>
+        <div class="category-card" style="--cat-color:#e8609a;--cat-bg:#fdeef5;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=80&h=80&fit=crop" alt="🍎" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍎</span></div><div class="cat-title"><span class="cat-title-ar">الفواكه</span><span class="cat-title-en" style="display:none">Fruits</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">موز</span><span class="item-en" style="display:none">Banana</span></span><span class="item-tag"><span class="item-ar">برتقال</span><span class="item-en" style="display:none">Orange</span></span></div></div>
+        <div class="category-card" style="--cat-color:#9b59b6;--cat-bg:#f5eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop" alt="🍮" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🍮</span></div><div class="cat-title"><span class="cat-title-ar">الحلويات</span><span class="cat-title-en" style="display:none">Desserts</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">كريم كراميل</span><span class="item-en" style="display:none">Creme Caramel</span></span></div></div>
+        <div class="category-card" style="--cat-color:#7b5ea7;--cat-bg:#f2eefa;"><div class="cat-header"><div class="cat-icon"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=80&h=80&fit=crop" alt="🥤" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><span class="cat-icon-fallback" style="display:none">🥤</span></div><div class="cat-title"><span class="cat-title-ar">المشروبات</span><span class="cat-title-en" style="display:none">Beverages</span></div></div><div class="cat-items"><span class="item-tag"><span class="item-ar">مياه</span><span class="item-en" style="display:none">Water</span></span><span class="item-tag"><span class="item-ar">لبن</span><span class="item-en" style="display:none">Laban</span></span><span class="item-tag"><span class="item-ar">عصير معلب</span><span class="item-en" style="display:none">Canned Juice</span></span></div></div>
+      </div>
+    </div>
+
+  </div><!-- end dinner -->
+
+</main>
+
+<footer>
+  <p>مطعم الكلية &nbsp;|&nbsp; جامعة الملك عبدالعزيز &nbsp;|&nbsp; <span>قائمة الطعام الأسبوعية</span></p>
+</footer>
+
+<script>
+  let currentMeal = 'breakfast';
+  let currentDay = 0;
+  let isEnglish = false;
+
+  function switchMeal(meal, btn) {
+    document.querySelectorAll('.meal-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(meal).classList.add('active');
+    currentMeal = meal;
+    document.querySelectorAll('#' + meal + ' .day-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById(meal + '-' + currentDay);
+    if (panel) panel.classList.add('active');
+    // update timing pills
+    ['breakfast','lunch','dinner'].forEach(m => {
+      document.getElementById('timing-' + m).classList.toggle('active-meal', m === meal);
+    });
+  }
+
+  function switchDay(day, btn) {
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDay = day;
+    document.querySelectorAll('#' + currentMeal + ' .day-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById(currentMeal + '-' + day);
+    if (panel) panel.classList.add('active');
+  }
+
+  function toggleLang() {
+    isEnglish = !isEnglish;
+    const html = document.documentElement;
+    const btn = document.getElementById('lang-btn');
+
+    if (isEnglish) {
+      html.setAttribute('lang', 'en');
+      html.setAttribute('dir', 'ltr');
+      btn.textContent = 'عربي';
+      document.getElementById('site-title').textContent = 'College Restaurant - King Abdulaziz University';
+      document.getElementById('site-subtitle').textContent = 'Weekly Menu | Main Category';
+      // tabs
+      document.querySelectorAll('.meal-tab .tab-label').forEach(el => {
+        const btn = el.closest('.meal-tab');
+        el.textContent = btn.dataset.en.replace(/^[^ ]+ /, '');
+      });
+      // days
+      document.querySelectorAll('.day-btn .day-label').forEach(el => {
+        el.textContent = el.closest('.day-btn').dataset.en;
+      });
+      // timing
+      ['breakfast','lunch','dinner'].forEach(m => {
+        document.getElementById('t-' + m + '-ar').style.display = 'none';
+        document.getElementById('t-' + m + '-en').style.display = 'inline';
+      });
+      // category titles
+      document.querySelectorAll('.cat-title-ar').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.cat-title-en').forEach(el => el.style.display = 'inline');
+      // food items
+      document.querySelectorAll('.item-ar').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.item-en').forEach(el => el.style.display = 'inline');
+      // footer
+      document.querySelector('footer p').innerHTML = 'College Restaurant &nbsp;|&nbsp; King Abdulaziz University &nbsp;|&nbsp; <span>Weekly Menu</span>';
+    } else {
+      html.setAttribute('lang', 'ar');
+      html.setAttribute('dir', 'rtl');
+      btn.textContent = 'EN';
+      document.getElementById('site-title').textContent = 'مطعم الكلية - جامعة الملك عبدالعزيز';
+      document.getElementById('site-subtitle').textContent = 'قائمة الطعام الأسبوعية | الفئة الأساسية';
+      // tabs
+      document.querySelectorAll('.meal-tab .tab-label').forEach(el => {
+        const btn = el.closest('.meal-tab');
+        el.textContent = btn.dataset.ar.replace(/^[^ ]+ /, '');
+      });
+      // days
+      document.querySelectorAll('.day-btn .day-label').forEach(el => {
+        el.textContent = el.closest('.day-btn').dataset.ar;
+      });
+      // timing
+      ['breakfast','lunch','dinner'].forEach(m => {
+        document.getElementById('t-' + m + '-ar').style.display = 'inline';
+        document.getElementById('t-' + m + '-en').style.display = 'none';
+      });
+      // category titles
+      document.querySelectorAll('.cat-title-ar').forEach(el => el.style.display = 'inline');
+      document.querySelectorAll('.cat-title-en').forEach(el => el.style.display = 'none');
+      // food items
+      document.querySelectorAll('.item-ar').forEach(el => el.style.display = 'inline');
+      document.querySelectorAll('.item-en').forEach(el => el.style.display = 'none');
+      // footer
+      document.querySelector('footer p').innerHTML = 'مطعم الكلية &nbsp;|&nbsp; جامعة الملك عبدالعزيز &nbsp;|&nbsp; <span>قائمة الطعام الأسبوعية</span>';
+    }
+  }
+
+  // Highlight today automatically
+  const todayIdx = new Date().getDay();
+  document.querySelectorAll('.day-btn')[todayIdx]?.click();
+</script>
+
+</body>
+</html>
